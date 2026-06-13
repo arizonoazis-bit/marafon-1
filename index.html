@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 Marathon Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #020818;
+    --blue-mid: #0a1628;
+    --blue-glow: #0d47a1;
+    --blue-bright: #1565c0;
+    --blue-accent: #42a5f5;
+    --blue-light: #90caf9;
+    --gold: #ffd54f;
+    --gold-glow: #ffb300;
+    --gold-dim: #f9a825;
+    --white: #e8f4ff;
+    --white-dim: rgba(232,244,255,0.7);
+    --glass: rgba(13,71,161,0.12);
+    --glass-border: rgba(66,165,245,0.25);
+    --glass-hover: rgba(13,71,161,0.22);
+    --success: #00e676;
+    --panel-bg: rgba(5,20,50,0.85);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--blue-deep);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  #stars-canvas {
+    position: fixed; top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none; z-index:0;
+  }
+
+  body::before {
+    content:'';
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background-image:
+      linear-gradient(rgba(66,165,245,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(66,165,245,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events:none; z-index:0;
+  }
+
+  .app-wrapper {
+    position:relative; z-index:1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    text-align:center;
+    padding: 28px 0 18px;
+  }
+  .app-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 5.5vw, 40px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--blue-light), var(--white), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(66,165,245,0.5));
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+  @keyframes titlePulse {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(66,165,245,0.5)); }
+    50%      { filter: drop-shadow(0 0 38px rgba(66,165,245,0.95)); }
+  }
+  .app-subtitle {
+    font-size: 11px;
+    color: var(--blue-accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 7px;
+    opacity: 0.8;
+  }
+  .header-line {
+    width:200px; height:1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 14px auto 0;
+    animation: linePulse 2s ease-in-out infinite;
+  }
+  @keyframes linePulse {
+    0%,100% { opacity:0.5; width:150px; }
+    50%      { opacity:1;   width:260px; }
+  }
+
+  /* ── TABS NAV ── */
+  .tabs-nav {
+    display:flex;
+    gap:4px;
+    background: var(--panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 6px;
+    margin: 18px 0 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .tab-btn {
+    flex:1;
+    padding: 10px 6px;
+    border:none;
+    background: transparent;
+    color: var(--white-dim);
+    font-family: 'Exo 2', sans-serif;
+    font-size: clamp(10px, 2.5vw, 13px);
+    font-weight: 500;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--blue-glow), var(--blue-bright));
+    color: var(--white);
+    box-shadow: 0 0 16px rgba(21,101,192,0.55);
+  }
+  .tab-btn:hover:not(.active) {
+    background: var(--glass);
+    color: var(--blue-light);
+  }
+
+  /* ── PANELS ── */
+  .tab-panel { display:none; animation: fadeIn 0.4s ease; }
+  .tab-panel.active { display:block; }
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── GLASS CARD ── */
+  .glass-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 20px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin-bottom: 14px;
+    transition: border-color 0.3s;
+  }
+  .glass-card:hover { border-color: rgba(66,165,245,0.45); }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(12px, 3vw, 16px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--blue-light);
+    margin-bottom: 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-title::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: linear-gradient(90deg, var(--glass-border), transparent);
+  }
+
+  /* ── REGISTRATION ── */
+  .reg-form { display:flex; gap:10px; flex-wrap:wrap; }
+  .input-field {
+    flex:1;
+    min-width: 180px;
+    background: rgba(10,22,40,0.85);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--white);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .input-field::placeholder { color: rgba(144,202,249,0.4); }
+  .input-field:focus {
+    border-color: var(--blue-accent);
+    box-shadow: 0 0 14px rgba(66,165,245,0.3);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue-glow), var(--blue-bright));
+    border: 1px solid var(--blue-accent);
+    color: var(--white);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 22px rgba(21,101,192,0.75);
+    transform: translateY(-2px);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── PARTICIPANT ITEM ── */
+  .participant-item {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding: 12px 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: all 0.3s;
+    flex-wrap: wrap;
+  }
+  .participant-item:hover {
+    border-color: rgba(66,165,245,0.5);
+    background: var(--glass-hover);
+  }
+  .participant-nick {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue-light);
+    min-width: 80px;
+  }
+  .participant-meta {
+    font-size: 11px;
+    color: var(--white-dim);
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .meta-item { display:flex; flex-direction:column; align-items:center; }
+  .meta-label { font-size:9px; color:var(--blue-accent); letter-spacing:1px; text-transform:uppercase; }
+  .meta-value { font-weight:600; color:var(--white); margin-top:2px; }
+  .level-badge {
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .level-1 { background:rgba(76,175,80,0.18);  border:1px solid #4caf50; color:#81c784; }
+  .level-2 { background:rgba(66,165,245,0.18); border:1px solid #42a5f5; color:#90caf9; }
+  .level-3 { background:rgba(255,193,7,0.18);  border:1px solid #ffc107; color:#ffd54f; }
+  .level-4 { background:rgba(156,39,176,0.18); border:1px solid #9c27b0; color:#ce93d8; }
+
+  /* ── DAY SELECTOR ── */
+  .day-selector {
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin-bottom: 16px;
+  }
+  .day-btn {
+    width:36px; height:36px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--white-dim);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .day-btn.active    { background:linear-gradient(135deg,var(--blue-glow),var(--blue-bright)); border-color:var(--blue-accent); color:white; box-shadow:0 0 14px rgba(21,101,192,0.55); }
+  .day-btn.completed { background:rgba(0,230,118,0.1); border-color:var(--success); color:var(--success); }
+  .day-btn.locked    { opacity:0.35; cursor:not-allowed; }
+  .day-btn:hover:not(.locked):not(.active) { border-color:var(--blue-accent); background:var(--glass-hover); }
+
+  /* ── TASK ITEM ── */
+  .task-item {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding: 14px 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .task-item:hover { border-color:rgba(66,165,245,0.5); background:var(--glass-hover); }
+  .task-item.done  { background:rgba(0,230,118,0.08); border-color:rgba(0,230,118,0.35); }
+  .task-checkbox {
+    width:24px; height:24px;
+    border-radius:6px;
+    border: 2px solid var(--glass-border);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    transition: all 0.3s;
+    font-size:14px;
+  }
+  .task-item.done .task-checkbox { background:var(--success); border-color:var(--success); }
+  .task-text { flex:1; font-size:13px; color:var(--white); line-height:1.4; }
+  .task-item.done .task-text { text-decoration:line-through; color:var(--white-dim); }
+  .task-pts { font-family:'Orbitron',monospace; font-size:10px; color:var(--gold); white-space:nowrap; }
+
+  .day-complete-banner {
+    text-align:center;
+    padding: 16px;
+    background: rgba(0,230,118,0.1);
+    border: 1px solid var(--success);
+    border-radius: 12px;
+    margin-top: 12px;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    color: var(--success);
+    animation: glow 2s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100% { box-shadow:0 0 10px rgba(0,230,118,0.3); }
+    50%      { box-shadow:0 0 28px rgba(0,230,118,0.65); }
+  }
+
+  /* ── ANALYTICS ── */
+  .analytics-table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th {
+    font-family:'Orbitron',monospace;
+    font-size:10px;
+    letter-spacing:1px;
+    color:var(--blue-accent);
+    padding:10px 12px;
+    text-align:left;
+    border-bottom:1px solid var(--glass-border);
+    white-space:nowrap;
+  }
+  td {
+    padding:10px 12px;
+    border-bottom:1px solid rgba(66,165,245,0.08);
+    color:var(--white);
+    font-size:12px;
+  }
+  tr:hover td { background:var(--glass); }
+  .rank-num { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; }
+  .rank-1 { color:var(--gold); }
+  .rank-2 { color:#b0bec5; }
+  .rank-3 { color:#ff8a65; }
+  .progress-bar-wrap { background:rgba(255,255,255,0.05); border-radius:20px; height:8px; width:100px; overflow:hidden; }
+  .progress-bar-fill { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--blue-accent),var(--blue-light)); transition:width 1s ease; }
+
+  /* ── LEVELS ── */
+  .level-card {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:18px;
+    border-radius:16px;
+    margin-bottom:12px;
+    border:1px solid var(--glass-border);
+    background:var(--glass);
+    transition:all 0.3s;
+    flex-wrap:wrap;
+  }
+  .level-card.current-level {
+    border-color:var(--gold-glow);
+    background:rgba(255,183,0,0.08);
+    box-shadow:0 0 22px rgba(255,183,0,0.18);
+  }
+  .level-icon { font-size:34px; flex-shrink:0; }
+  .level-info { flex:1; min-width:150px; }
+  .level-name { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; color:var(--white); margin-bottom:4px; }
+  .level-range { font-size:11px; color:var(--white-dim); margin-bottom:8px; }
+  .level-bar-wrap { background:rgba(255,255,255,0.05); border-radius:20px; height:7px; overflow:hidden; }
+  .level-bar-fill { height:100%; border-radius:20px; transition:width 1.5s ease; }
+  .l1-bar { background:linear-gradient(90deg,#4caf50,#81c784); }
+  .l2-bar { background:linear-gradient(90deg,var(--blue-glow),var(--blue-accent)); }
+  .l3-bar { background:linear-gradient(90deg,var(--gold-glow),var(--gold)); }
+  .l4-bar { background:linear-gradient(90deg,#7b1fa2,#ce93d8); }
+  .badge-locked { filter:grayscale(1) opacity(0.35); }
+  .pts-needed { font-size:11px; color:var(--gold); margin-top:5px; }
+  .unlocked-tag {
+    font-family:'Orbitron',monospace;
+    font-size:9px;
+    padding:3px 9px;
+    border-radius:20px;
+    background:rgba(255,213,79,0.15);
+    border:1px solid var(--gold-dim);
+    color:var(--gold);
+    letter-spacing:1px;
+    white-space:nowrap;
+  }
+
+  /* ── STATS BANNER ── */
+  .my-progress { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .stat-mini { background:var(--glass); border:1px solid var(--glass-border); border-radius:12px; padding:12px; text-align:center; }
+  .stat-mini-val { font-family:'Orbitron',monospace; font-size:22px; font-weight:700; color:var(--gold); }
+  .stat-mini-lbl { font-size:10px; color:var(--blue-accent); letter-spacing:1px; margin-top:3px; }
+
+  /* ── USER SELECT ── */
+  .user-selector { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .user-selector label { font-size:11px; color:var(--blue-accent); letter-spacing:1px; text-transform:uppercase; white-space:nowrap; }
+  .user-selector select {
+    background:rgba(10,22,40,0.85);
+    border:1px solid var(--glass-border);
+    border-radius:8px;
+    color:var(--white);
+    padding:8px 12px;
+    font-family:'Exo 2',sans-serif;
+    font-size:13px;
+    outline:none;
+    cursor:pointer;
+    flex:1;
+    min-width:150px;
+    transition: border-color 0.3s;
+  }
+  .user-selector select:focus { border-color:var(--blue-accent); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align:center; padding:40px 20px; color:var(--white-dim); font-size:13px; line-height:1.8; }
+  .empty-icon  { font-size:38px; margin-bottom:10px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position:fixed;
+    bottom:24px; right:16px;
+    background:linear-gradient(135deg,#0d47a1,#1565c0);
+    border:1px solid var(--blue-accent);
+    border-radius:12px;
+    padding:12px 18px;
+    color:white;
+    font-family:'Orbitron',monospace;
+    font-size:11px;
+    z-index:9999;
+    transform:translateX(220px);
+    opacity:0;
+    transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow:0 0 22px rgba(21,101,192,0.55);
+    max-width:270px;
+    line-height:1.4;
+    pointer-events:none;
+  }
+  .toast.show { transform:translateX(0); opacity:1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:480px) {
+    .tabs-nav { gap:3px; padding:5px; }
+    .tab-btn  { padding:9px 4px; font-size:9.5px; }
+    .participant-item { flex-direction:column; align-items:flex-start; }
+    .participant-meta { width:100%; justify-content:space-between; }
+    .my-progress { gap:8px; }
+    .stat-mini-val { font-size:18px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<div class="app-wrapper">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="app-title">🚀 MARATHON FOUNDATION</div>
+    <div class="app-subtitle">Future • Growth • Discipline • New World</div>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- TABS NAV -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('reg',this)">👤 Участники</button>
+    <button class="tab-btn" onclick="switchTab('tasks',this)">✅ Миссии</button>
+    <button class="tab-btn" onclick="switchTab('analytics',this)">📊 Аналитика</button>
+    <button class="tab-btn" onclick="switchTab('levels',this)">🚀 Уровни</button>
+  </nav>
+
+  <!-- ═══════════════ TAB 1: PARTICIPANTS ═══════════════ -->
+  <div id="tab-reg" class="tab-panel active">
+    <div class="glass-card">
+      <div class="section-title">👤 Регистрация</div>
+      <div class="reg-form">
+        <input class="input-field" id="nick-input" type="text"
+               placeholder="Введи свой никнейм..." maxlength="20" autocomplete="off">
+        <button class="btn-primary" onclick="registerUser()">⚡ СТАРТ</button>
+      </div>
+    </div>
+    <div class="glass-card">
+      <div class="section-title">👥 Участники Марафона</div>
+      <div id="participants-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB 2: DAILY TASKS ═══════════════ -->
+  <div id="tab-tasks" class="tab-panel">
+    <div class="glass-card">
+      <div class="user-selector">
+        <label>Игрок:</label>
+        <select id="tasks-user-select" onchange="loadTasksForUser()">
+          <option value="">— выбери участника —</option>
+        </select>
+      </div>
+      <div id="my-stats-banner" style="display:none">
+        <div class="my-progress">
+          <div class="stat-mini">
+            <div class="stat-mini-val" id="stat-pts">0</div>
+            <div class="stat-mini-lbl">Очки</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-val" id="stat-days">0</div>
+            <div class="stat-mini-lbl">Дней</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-val" id="stat-tasks-done">0</div>
+            <div class="stat-mini-lbl">Задачи</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-title">📅 День марафона</div>
+      <div class="day-selector" id="day-selector"></div>
+    </div>
+    <div class="glass-card" id="tasks-container">
+      <div class="empty-state">
+        <div class="empty-icon">🛸</div>
+        Выбери участника и день, чтобы начать марафон
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB 3: ANALYTICS ═══════════════ -->
+  <div id="tab-analytics" class="tab-panel">
+    <div class="glass-card">
+      <div class="section-title">🏆 Топ Участников</div>
+      <div class="analytics-table-wrap">
+        <table id="analytics-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Никнейм</th>
+              <th>Задачи</th>
+              <th>Очки</th>
+              <th>Дней</th>
+              <th>Прогресс</th>
+            </tr>
+          </thead>
+          <tbody id="analytics-body"></tbody>
+        </table>
+      </div>
+      <div id="analytics-empty" class="empty-state" style="display:none">
+        <div class="empty-icon">📡</div>
+        Нет данных. Зарегистрируйся в марафоне!
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TAB 4: LEVELS ═══════════════ -->
+  <div id="tab-levels" class="tab-panel">
+    <div class="glass-card">
+      <div class="user-selector">
+        <label>Игрок:</label>
+        <select id="levels-user-select" onchange="renderLevels()">
+          <option value="">— выбери участника —</option>
+        </select>
+      </div>
+      <div class="section-title">🚀 Система Уровней</div>
+      <div id="levels-container"></div>
+    </div>
+  </div>
+</div><!-- /app-wrapper -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════ JAVASCRIPT ═══════════════════════ -->
+<script>
+/* ─── CONSTANTS ─── */
+var TASKS = {
+  1:  ["Выпить 2 литра воды",
+       "Пройти 5000 шагов",
+       "Прочитать 10 страниц книги",
+       "Изучить что-то новое",
+       "Записать одну цель на завтра"],
+  2:  ["Сделать утреннюю зарядку 10 мин",
+       "Съесть 3 порции овощей",
+       "Послушать мотивационный подкаст",
+       "Написать 3 вещи за которые благодарен",
+       "Отказаться от одной плохой привычки"],
+  3:  ["Выпить 2 литра воды",
+       "Медитация 10 минут",
+       "Прочитать 15 страниц",
+       "Позвонить близкому человеку",
+       "Написать мини-план на неделю"],
+  4:  ["Пройти 7000 шагов",
+       "Сделать растяжку 10 мин",
+       "Изучить новое слово на иностранном языке",
+       "Убрать и организовать рабочее место",
+       "Лечь спать до 23:00"],
+  5:  ["Утренняя зарядка 15 мин",
+       "Выпить 2 литра воды",
+       "Прочитать 10 страниц",
+       "Отказаться от соцсетей на 2 часа",
+       "Поставить большую цель на месяц"],
+  6:  ["Холодный душ утром",
+       "Пройти 6000 шагов",
+       "Написать дневник: что изменилось за 5 дней",
+       "Изучить новый навык 30 мин",
+       "Съесть полностью здоровый завтрак"],
+  7:  ["Медитация 15 минут",
+       "Выпить 2 литра воды",
+       "Прочитать 20 страниц",
+       "Сделать доброе дело для кого-то",
+       "Визуализировать свою цель 5 мин"],
+  8:  ["Пройти 8000 шагов",
+       "Зарядка 20 минут",
+       "Изучить что-то полезное в своей сфере",
+       "Написать план на следующую неделю",
+       "Выключить телефон за час до сна"],
+  9:  ["Выпить 2 литра воды",
+       "Холодный душ",
+       "Прочитать 15 страниц",
+       "Поработать над своим проектом 1 час",
+       "Практика благодарности: написать 5 пунктов"],
+  10: ["🏁 ФИНАЛ: Утренняя зарядка 20 мин",
+       "🏁 ФИНАЛ: Пройти 10 000 шагов",
+       "🏁 ФИНАЛ: Прочитать 20 страниц",
+       "🏁 ФИНАЛ: Написать итоги марафона",
+       "🏆 Отпраздновать свою победу!"]
+};
+
+var LEVELS = [
+  { id:1, icon:'🌱', name:'Начинающий',    min:0,   max:100,  barClass:'l1-bar' },
+  { id:2, icon:'⚡', name:'Исследователь', min:101, max:300,  barClass:'l2-bar' },
+  { id:3, icon:'🌟', name:'Создатель',     min:301, max:600,  barClass:'l3-bar' },
+  { id:4, icon:'🏆', name:'Архитектор',    min:601, max:9999, barClass:'l4-bar' }
+];
+
+var STORAGE_KEY = 'marathon_foundation_v3';
+var activeDay  = 1;
+var activeUser = '';
+
+/* ─── STATE ─── */
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { participants:{} }; }
+  catch(e) { return { participants:{} }; }
+}
+function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+var state = loadState();
+
+/* ─── HELPERS ─── */
+function getLevel(pts) {
+  for (var i = LEVELS.length - 1; i >= 0; i--) {
+    if (pts >= LEVELS[i].min) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+
+function formatDate(ts) {
+  return new Date(ts).toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'2-digit' });
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+
+function getParticipantStats(p) {
+  var tasks = 0, days = 0;
+  for (var d = 1; d <= 10; d++) {
+    if (!p.days) break;
+    var dd = p.days[d] || {};
+    var cnt = 0;
+    for (var k in dd) { if (dd[k]) cnt++; }
+    tasks += cnt;
+    if (cnt === 5) days++;
+  }
+  return { tasks:tasks, days:days, pts: p.points || 0 };
+}
+
+function getUnlockedDay(p) {
+  for (var d = 1; d <= 10; d++) {
+    var dd = p.days && p.days[d] ? p.days[d] : {};
+    var cnt = 0;
+    for (var k in dd) { if (dd[k]) cnt++; }
+    if (cnt < 5) return d;
+  }
+  return 11; // all done
+}
+
+/* ─── TABS ─── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b)   { b.classList.remove('active'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'tasks')     { populateUserSelect('tasks-user-select');  renderDaySelector(); }
+  if (name === 'analytics') { renderAnalytics(); }
+  if (name === 'levels')    { populateUserSelect('levels-user-select'); renderLevels(); }
+}
+
+function populateUserSelect(selId) {
+  var sel = document.getElementById(selId);
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">— выбери участника —</option>';
+  Object.keys(state.participants).forEach(function(nick) {
+    var opt = document.createElement('option');
+    opt.value = nick; opt.textContent = nick;
+    if (nick === cur) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+/* ─── TAB 1: REGISTER ─── */
+function registerUser() {
+  var input = document.getElementById('nick-input');
+  var nick  = input.value.trim();
+  if (!nick)                       { showToast('⚠️ Введи никнейм!'); return; }
+  if (state.participants[nick])    { showToast('⚠️ Такой участник уже есть!'); return; }
+  state.participants[nick] = { nick:nick, registered:Date.now(), points:0, days:{} };
+  saveState(state);
+  input.value = '';
+  showToast('🚀 ' + nick + ' вошёл в марафон!');
+  renderParticipants();
+}
+
+document.getElementById('nick-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') registerUser();
+});
+
+function renderParticipants() {
+  var list  = document.getElementById('participants-list');
+  var parts = Object.values(state.participants);
+  if (!parts.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🌌</div>Пока нет участников. Стань первым!</div>';
+    return;
+  }
+  parts.sort(function(a,b) { return (b.points||0) - (a.points||0); });
+  list.innerHTML = parts.map(function(p) {
+    var lvl   = getLevel(p.points || 0);
+    var stats = getParticipantStats(p);
+    return '<div class="participant-item">' +
+      '<div class="participant-nick">' + escHtml(p.nick) + '</div>' +
+      '<div class="participant-meta">' +
+        '<div class="meta-item"><span class="meta-label">Дата</span><span class="meta-value">'  + formatDate(p.registered) + '</span></div>' +
+        '<div class="meta-item"><span class="meta-label">Задачи</span><span class="meta-value">' + stats.tasks              + '</span></div>' +
+        '<div class="meta-item"><span class="meta-label">Очки</span><span class="meta-value">'  + (p.points||0)            + '</span></div>' +
+      '</div>' +
+      '<div class="level-badge level-' + lvl.id + '">' + lvl.icon + ' ' + lvl.name + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ─── TAB 2: TASKS ─── */
+function loadTasksForUser() {
+  activeUser = document.getElementById('tasks-user-select').value;
+  var banner = document.getElementById('my-stats-banner');
+  if (!activeUser) {
+    banner.style.display = 'none';
+    document.getElementById('tasks-container').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">🛸</div>Выбери участника чтобы начать</div>';
+    renderDaySelector();
+    return;
+  }
+  var p = state.participants[activeUser];
+  if (!p) return;
+  banner.style.display = 'block';
+  updateStatsBanner(p);
+  var unlocked = getUnlockedDay(p);
+  if (activeDay > unlocked) activeDay = Math.min(unlocked, 10);
+  renderDaySelector();
+  renderTasks();
+}
+
+function updateStatsBanner(p) {
+  var s = getParticipantStats(p);
+  document.getElementById('stat-pts').textContent       = p.points || 0;
+  document.getElementById('stat-days').textContent      = s.days;
+  document.getElementById('stat-tasks-done').textContent = s.tasks;
+}
+
+function renderDaySelector() {
+  var cont     = document.getElementById('day-selector');
+  var p        = activeUser ? state.participants[activeUser] : null;
+  var unlocked = p ? getUnlockedDay(p) : 1;
+  var html = '';
+  for (var d = 1; d <= 10; d++) {
+    var dd   = p && p.days && p.days[d] ? p.days[d] : {};
+    var cnt  = 0; for (var k in dd) { if (dd[k]) cnt++; }
+    var isDone   = cnt === 5;
+    var isLocked = d > unlocked;
+    var isActive = d === activeDay;
+    var cls = 'day-btn';
+    if (isDone)           cls += ' completed';
+    else if (isLocked)    cls += ' locked';
+    if (isActive && !isLocked) cls += ' active';
+    html += '<button class="' + cls + '" onclick="selectDay(' + d + ')">' + d + '</button>';
+  }
+  cont.innerHTML = html;
+}
+
+function selectDay(d) {
+  var p        = activeUser ? state.participants[activeUser] : null;
+  var unlocked = p ? getUnlockedDay(p) : 1;
+  if (d > unlocked) { showToast('🔒 Сначала заверши день ' + (d-1) + '!'); return; }
+  activeDay = d;
+  renderDaySelector();
+  renderTasks();
+}
+
+function renderTasks() {
+  if (!activeUser) return;
+  var p      = state.participants[activeUser];
+  var tasks  = TASKS[activeDay] || [];
+  var dayData = (p.days && p.days[activeDay]) ? p.days[activeDay] : {};
+  var allDone = tasks.every(function(_,i) { return dayData[i]; });
+  var cont = document.getElementById('tasks-container');
+  var html = '<div class="section-title">📋 День ' + activeDay + ' — Миссии</div>';
+  tasks.forEach(function(t, i) {
+    var done = !!dayData[i];
+    html += '<div class="task-item ' + (done ? 'done' : '') + '" onclick="toggleTask(' + i + ')">' +
+      '<div class="task-checkbox">' + (done ? '✓' : '') + '</div>' +
+      '<div class="task-text">' + escHtml(t) + '</div>' +
+      '<div class="task-pts">+10 XP</div>' +
+    '</div>';
+  });
+  if (allDone) {
+    html += '<div class="day-complete-banner">🎉 День ' + activeDay + ' завершён! Отличная работа, ' + escHtml(activeUser) + '!</div>';
+  }
+  cont.innerHTML = html;
+}
+
+function toggleTask(taskIdx) {
+  if (!activeUser) return;
+  var p = state.participants[activeUser];
+  if (!p.days)              p.days = {};
+  if (!p.days[activeDay])   p.days[activeDay] = {};
+  var wasDone = p.days[activeDay][taskIdx];
+  if (wasDone) {
+    p.days[activeDay][taskIdx] = false;
+    p.points = Math.max(0, (p.points||0) - 10);
+    showToast('↩️ Задача снята');
+  } else {
+    p.days[activeDay][taskIdx] = true;
+    p.points = (p.points||0) + 10;
+    showToast('✅ +10 XP! Так держать, ' + activeUser + '!');
+    // check full day
+    var dd = p.days[activeDay];
+    var cnt = 0; for (var k in dd) { if (dd[k]) cnt++; }
+    if (cnt === 5) {
+      setTimeout(function() { showToast('🎉 ДЕНЬ ' + activeDay + ' ЗАВЕРШЁН! Легенда!'); }, 1200);
+    }
+  }
+  saveState(state);
+  updateStatsBanner(p);
+  renderTasks();
+  renderDaySelector();
+}
+
+/* ─── TAB 3: ANALYTICS ─── */
+function renderAnalytics() {
+  var parts = Object.values(state.participants).map(function(p) {
+    var s = getParticipantStats(p);
+    return { nick:p.nick, tasks:s.tasks, pts:p.points||0, days:s.days };
+  }).sort(function(a,b) { return b.pts - a.pts; });
+
+  var tbody = document.getElementById('analytics-body');
+  var empty = document.getElementById('analytics-empty');
+  if (!parts.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  var maxPts = parts[0].pts || 1;
+  tbody.innerHTML = parts.map(function(p, i) {
+    var pct       = Math.round((p.pts / Math.max(maxPts,1)) * 100);
+    var rankClass = i===0 ? 'rank-1' : i===1 ? 'rank-2' : i===2 ? 'rank-3' : '';
+    var medal     = i===0 ? '🥇' : i===1 ? '🥈' : i===2 ? '🥉' : '';
+    return '<tr>' +
+      '<td><span class="rank-num ' + rankClass + '">' + (medal || '#'+(i+1)) + '</span></td>' +
+      '<td><b>' + escHtml(p.nick) + '</b></td>' +
+      '<td>' + p.tasks + '</td>' +
+      '<td><span style="color:var(--gold);font-family:\'Orbitron\',monospace;font-weight:700">' + p.pts + '</span></td>' +
+      '<td>' + p.days + '/10</td>' +
+      '<td><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div></td>' +
+    '</tr>';
+  }).join('');
+}
+
+/* ─── TAB 4: LEVELS ─── */
+function renderLevels() {
+  var nick = document.getElementById('levels-user-select').value;
+  var p    = nick ? state.participants[nick] : null;
+  var pts  = p ? (p.points||0) : 0;
+  var curLevel = getLevel(pts);
+  var cont = document.getElementById('levels-container');
+
+  cont.innerHTML = LEVELS.map(function(lv) {
+    var isCurrent  = lv.id === curLevel.id;
+    var isUnlocked = pts >= lv.min;
+    var fillPct = 0;
+    if (isUnlocked) {
+      var next = null;
+      for (var i = 0; i < LEVELS.length; i++) { if (LEVELS[i].id === lv.id + 1) { next = LEVELS[i]; break; } }
+      fillPct = next ? Math.min(100, Math.round(((pts - lv.min) / (next.min - lv.min)) * 100)) : 100;
+    }
+    var next2 = null;
+    for (var j = 0; j < LEVELS.length; j++) { if (LEVELS[j].id === lv.id + 1) { next2 = LEVELS[j]; break; } }
+    var ptsLeftTxt = !isUnlocked
+      ? '🔒 Нужно ещё ' + (lv.min - pts) + ' очков'
+      : (next2 ? 'До следующего: ' + (next2.min - pts) + ' очков' : '✨ Максимальный уровень!');
+
+    var badge = isCurrent
+      ? '<div class="unlocked-tag">ТЕКУЩИЙ</div>'
+      : isUnlocked
+        ? '<div class="unlocked-tag" style="border-color:#4caf50;color:#4caf50;background:rgba(76,175,80,0.1)">✓ ПОЛУЧЕН</div>'
+        : '';
+
+    return '<div class="level-card ' + (isCurrent ? 'current-level' : '') + ' ' + (isUnlocked ? '' : 'badge-locked') + '">' +
+      '<div class="level-icon">' + lv.icon + '</div>' +
+      '<div class="level-info">' +
+        '<div class="level-name">' + lv.name + '</div>' +
+        '<div class="level-range">' + lv.min + ' – ' + (lv.max===9999?'∞':lv.max) + ' очков</div>' +
+        '<div class="level-bar-wrap"><div class="level-bar-fill ' + lv.barClass + '" style="width:' + fillPct + '%"></div></div>' +
+        '<div class="pts-needed">' + ptsLeftTxt + '</div>' +
+      '</div>' + badge +
+    '</div>';
+  }).join('');
+}
+
+/* ─── SANITIZE ─── */
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+/* ─── STARFIELD ─── */
+(function() {
+  var canvas = document.getElementById('stars-canvas');
+  var ctx    = canvas.getContext('2d');
+  var stars  = [];
+
+  function initStars() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = [];
+    for (var i = 0; i < 130; i++) {
+      stars.push({
+        x:      Math.random() * canvas.width,
+        y:      Math.random() * canvas.height,
+        r:      Math.random() * 1.4 + 0.2,
+        speed:  Math.random() * 0.3 + 0.05,
+        alpha:  Math.random() * 0.55 + 0.2,
+        twinkle:Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var t = Date.now() / 1000;
+    stars.forEach(function(s) {
+      var a = s.alpha * (0.7 + 0.3 * Math.sin(t * s.speed * 5 + s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(144,202,249,' + a + ')';
+      ctx.fill();
+      s.y += s.speed * 0.1;
+      if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+    });
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', initStars);
+  initStars();
+  animate();
+})();
+
+/* ─── INIT ─── */
+renderParticipants();
+</script>
+</body>
+</html>
